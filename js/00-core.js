@@ -10,7 +10,7 @@ const PLAYER_R = 0.5;           // 충돌 반경
 const WALK = 5.2, RUN = 8.4;    // 이동 속도
 const H = 9, T = 1, WH = 7;     // 방 반크기 / 두께 / 벽 높이
 const DW = 4, DH = 4.5;         // 문폭 / 문 높이
-const ROOM_Z = [0, -34, -68, -102, -136, -170, -204, -238, -272, -306];  // 10개 방
+const ROOM_Z = [0, -34, -68, -102, -136, -170, -204, -238];  // 8개 방
 const FOG_COLOR = 0x0a0a16;
 
 const COL = {
@@ -36,7 +36,7 @@ const interactMeshes = []; // 레이스캐스트 대상 메시
 const animators = [];      // (dt, elapsed)=>void
 const keys = {};
 let state = 'title';       // title | playing | dialogue | paused | ending
-let stage = 0;             // 0..9 진행
+let stage = 0;             // 0..7 진행
 let yaw = 0, pitch = 0;
 const player = { x: 0, z: 6 };
 let shardCount = 0;

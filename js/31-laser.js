@@ -1,12 +1,15 @@
 /* ============================================================
    31-laser.js — 빛의 정원: 광대(빛줄기) + 거울 2개 + 수정
    실시간 2D 광선 추적 → 거울 반사 → 수정 도달 시 개방
+   퍼즐: 광선 경로 광대→거울1→거울2→수정 (반사 2회).
+   거울 2개 모두 조절 가능하고 둘 다 제각각의 각이어야 수정에 도달 —
+   한 거울만 돌리면 광선이 수정을 빗나간다.
    ============================================================ */
 'use strict';
 
 const CZ2 = ROOM_Z[3];                       // 빛의 정원(3호 방) 중심 z
-const EMIT = { x: -7, z: CZ2, dx: 1, dz: 0 };        // 광대: 서쪽, +X 방향
-const CRY  = { x: -6, z: CZ2 + 5, r: 0.55 };         // 수정 (목표)
+const EMIT = { x: -7, z: CZ2 - 5, dx: 1, dz: 0 };    // 광대: 남서쪽, +X 방향
+const CRY  = { x: -5, z: CZ2 + 2, r: 0.55 };         // 수정 (목표) — 거울2의 서쪽
 const MIRROR_HL = 0.8;                                // 거울 반길이
 let laserSolved = false;
 const mirrors = [];          // {x,z,angle,hl,mesh,adjustable}
@@ -130,9 +133,11 @@ function buildLaser() {
   scene.add(emit);
   addColliderBox(EMIT.x - 0.4, EMIT.z, 1, 1);
 
-  // 거울 2개: A(고정 45°) → B(조절 가능)
-  makeMirror(0, CZ2, Math.PI / 4, false);
-  makeMirror(0, CZ2 + 5, 0, true);
+  // 거울 2개 — 둘 다 조절 가능, 둘 다 필수. 광선 경로: 광대→M1→M2→수정
+  // M1(3, CZ2-5): +X→+Z 반사 (해 45°, 시작 -45°≡315° → 2회전)
+  // M2(3, CZ2+2): +Z→-X 반사 (해 135°, 시작 45° → 2회전)
+  makeMirror(3, CZ2 - 5, -Math.PI / 4, true);
+  makeMirror(3, CZ2 + 2, Math.PI / 4, true);
 
   // 수정 (목표) — 받침 + 발광 오각체
   const ped = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.2), mat(COL.stone));

@@ -138,7 +138,7 @@ function buildCorridor(zFrom, zTo) {
 // 틈 7.4×7.4 한가운데: 가장자리→조각 3.7m > 상호작용 사거리 3.6m → 점프 필수
 const SHARD_ISLE = { dx: 5.2, dz: 5.2, w: 1.6, d: 1.6 };
 
-/* ---------------- 전체 유적 조립 (10개 방) ---------------- */
+/* ---------------- 전체 유적 조립 (8개 방) ---------------- */
 function buildWorld() {
   const R = ROOM_Z;
   const FULL = 18;   // 방 통로 폭 (서벽~동벽 안쪽)
@@ -148,9 +148,8 @@ function buildWorld() {
   // 1: 메아리의 회랑 — 점프 입문 (가운데 틈 2.5m)
   buildRoom(0, R[1], { southDoor: true, northDoor: true, pillars: true,
     holes: [{ x: 0, z: R[1], w: FULL, d: 2.5 }] });
-  // 2: 기호의 전당 — 문양 순서 (입구와 문양돌 사이 틈 2.5m)
-  buildRoom(0, R[2], { southDoor: true, northDoor: true, pillars: true,
-    holes: [{ x: 0, z: R[2] + 5.75, w: FULL, d: 2.5 }] });
+  // 2: 기호의 전당 — 문양 순서
+  buildRoom(0, R[2], { southDoor: true, northDoor: true, pillars: true });
   // 3: 빛의 정원 — 레이저/거울
   buildRoom(0, R[3], { southDoor: true, northDoor: true });
   // 4: 메마른 분수 — 분수대(심연)를 디딤돌 3점으로 건너기 (통로 폭 전체 = 우회 불가)
@@ -163,25 +162,17 @@ function buildWorld() {
   buildRoom(0, R[5], { southDoor: true, northDoor: true, pillars: true,
     holes: [{ x: SHARD_ISLE.dx, z: R[5] + SHARD_ISLE.dz, w: 7.4, d: 7.4 }],
     islands: [{ x: SHARD_ISLE.dx, z: R[5] + SHARD_ISLE.dz, w: SHARD_ISLE.w, d: SHARD_ISLE.d }] });
-  // 6: 울음골 — 틈 3연쇄 점프
-  buildRoom(0, R[6], { southDoor: true, northDoor: true,
-    holes: [{ x: 0, z: R[6] + 6.75, w: FULL, d: 2.5 },
-            { x: 0, z: R[6] + 1.75, w: FULL, d: 2.5 },
-            { x: 0, z: R[6] - 3.25, w: FULL, d: 2.5 }] });
-  // 7: 심연의 메아리 — 넓은 틈 4.5m (달리기 점프 필수)
-  buildRoom(0, R[7], { southDoor: true, northDoor: true,
-    holes: [{ x: 0, z: R[7], w: FULL, d: 4.5 }] });
-  // 8: 만년등의 앞마당 — 디딤돌 3개 위 기둥 스위치 (틈 건너 기둥을 눌러야 열림)
-  buildRoom(0, R[8], { southDoor: true, northDoor: true, pillars: true,
-    holes: [{ x: 0, z: R[8], w: FULL, d: 4 }],
-    islands: [{ x: -4, z: R[8], w: 2.2, d: 2.2 },
-              { x: 0, z: R[8], w: 2.2, d: 2.2 },
-              { x: 4, z: R[8], w: 2.2, d: 2.2 }] });
-  // 9: 만년등의 심장 (남벽 막힘) — 피날레
-  buildRoom(0, R[9], { northDoor: true, pillars: true });
+  // 6: 만년등의 앞마당 — 디딤돌 3개 위 기둥 스위치 (틈 건너 기둥을 눌러야 열림)
+  buildRoom(0, R[6], { southDoor: true, northDoor: true, pillars: true,
+    holes: [{ x: 0, z: R[6], w: FULL, d: 4 }],
+    islands: [{ x: -4, z: R[6], w: 2.2, d: 2.2 },
+              { x: 0, z: R[6], w: 2.2, d: 2.2 },
+              { x: 4, z: R[6], w: 2.2, d: 2.2 }] });
+  // 7: 만년등의 심장 (남벽 막힘) — 피날레
+  buildRoom(0, R[7], { northDoor: true, pillars: true });
 
-  // 복도 + 문 9개 (door i: 방 i ↔ 방 i+1)
-  for (let i = 0; i < 9; i++) buildCorridor(R[i] - 10, R[i + 1] + 10);
+  // 복도 + 문 7개 (door i: 방 i ↔ 방 i+1)
+  for (let i = 0; i < 7; i++) buildCorridor(R[i] - 10, R[i + 1] + 10);
   window.DOORS = doors.slice();
 
   // 각성의 방 장식: 깨어난 제단

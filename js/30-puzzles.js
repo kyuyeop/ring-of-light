@@ -1,6 +1,6 @@
 /* ============================================================
-   30-puzzles.js — 레버(0) · 문양 순서(2) · 별조각+제단(5) · 만년등(9)
-   (점프 방 1·4·6·7·8은 32-jump.js)
+   30-puzzles.js — 레버(0) · 문양 순서(2) · 별조각+제단(5) · 만년등(7)
+   (점프 방 1·4·6은 32-jump.js)
    ============================================================ */
 'use strict';
 
@@ -47,7 +47,7 @@ function buildLever0() {
       DOORS[0].setOpen();
       stage = 1;
       showDialogue([
-        { speaker: '낡은 목소리', text: '"여기서부터야. 시험은 열 번.\n첫 번째 시험은, 일어설 용기."' },
+        { speaker: '낡은 목소리', text: '"여기서부터야. 시험은 여덟 번.\n첫 번째 시험은, 일어설 용기."' },
         { text: '돌 틈새로 먼지가 일어난다.\n복도 저편, 다음 시험의 회랑이 보인다.' },
       ], () => setObjective('메아리의 회랑으로 간다 — 복도를 따라 북쪽으로'));
     },
@@ -56,7 +56,6 @@ function buildLever0() {
 
 /* =========================
    2호 방 — 기호의 전당: 문양 순서
-   (입구와 문양돌 사이에 틈 2.5m — 뛰어넘어야 문양에 닿는다)
    ========================= */
 function buildRunes() {
   const cz = ROOM_Z[2];
@@ -199,16 +198,16 @@ function buildShards() {
       stage = 6;
       showDialogue([
         { text: '세 조각이 제단 위로 떠오른다.\n별빛이 길을 짜는다 — 다음 시험의 회로가 열린다.' },
-      ], () => setObjective('울음골로 간다 — 복도를 따라 북쪽으로'));
+      ], () => setObjective('만년등의 앞마당으로 간다 — 복도를 따라 북쪽으로'));
     },
   });
 }
 
 /* =========================
-   9호 방 — 만년등의 심장: 마지막 레버 + 엔딩
+   7호 방 — 만년등의 심장: 마지막 레버 + 엔딩
    ========================= */
 function buildFinale() {
-  const cz = ROOM_Z[9];
+  const cz = ROOM_Z[7];
 
   // 만년등: 대좌 + 등잔
   addBox(3.4, 1.2, 3.4, COL.stone, 0, 0.6, cz);
@@ -237,7 +236,7 @@ function buildFinale() {
   let pulled = false;
   markInteractable(g, {
     prompt: () => '마지막 레버를 당긴다',
-    enabled: () => !pulled && stage === 9,
+    enabled: () => !pulled && stage === 7,
     action() {
       pulled = true;
       sfx('finale');
