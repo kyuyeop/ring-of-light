@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>환경 — Ring of Light</title>
+  <style>
+    :root{
+      --ink:#e8e2d0; --dim:#9a94a8; --gold:#ffd27a; --panel:rgba(10,10,20,.82);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{width:100%;height:100%;overflow:hidden;background:#050508;}
+    body{
+      font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+      color:var(--ink);
+      -webkit-font-smoothing:none;
+      touch-action:none;                      /* scroll/더블탭 줌 방지 */
+      -webkit-user-select:none;user-select:none;
+      -webkit-tap-highlight-color:transparent;
+    }
+    #app{position:fixed;inset:0;}
+    /* 도트 화질: 캔버스를 픽셀 단위로 확대 */
+    #app canvas{
+      width:100%;height:100%;display:block;
+      image-rendering:pixelated;
+      image-rendering:crisp-edges;
+    }
+
+    /* ---------- HUD ---------- */
+    .hud{position:fixed;inset:0;pointer-events:none;z-index:10;}
+    #crosshair{
+      position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;
+      border-radius:50%;background:rgba(255,255,255,.85);
+      box-shadow:0 0 0 2px rgba(0,0,0,.4);
+    }
+    #prompt{
+      position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);
+      background:var(--panel);border:1px solid rgba(255,210,122,.35);
+      padding:6px 14px;border-radius:8px;font-size:14px;letter-spacing:.02em;
+      opacity:0;transition:opacity .12s;white-space:nowrap;
+    }
+    #prompt.show{opacity:1;}
+    #prompt b{color:var(--gold);}
+    #objective{
+      position:absolute;left:18px;top:16px;max-width:340px;
+      background:var(--panel);border:1px solid rgba(255,255,255,.08);
+      border-left:3px solid var(--gold);
+      padding:10px 14px;border-radius:8px;font-size:14px;line-height:1.5;
+    }
+    #objective .tag{display:block;font-size:11px;color:var(--gold);letter-spacing:.14em;margin-bottom:3px;}
+    #shards{
+      position:absolute;right:18px;top:16px;
+      background:var(--panel);border:1px solid rgba(255,255,255,.08);
+      padding:10px 14px;border-radius:8px;font-size:14px;letter-spacing:.05em;
+      display:none;
+    }
+    #shards .star{color:var(--gold);}
+    #toast{
+      position:absolute;left:50%;bottom:120px;transform:translateX(-50%);
+      background:var(--panel);border:1px solid rgba(255,210,122,.4);
+      padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .25s;
+      text-align:center;max-width:80%;
+    }
+    #toast.show{opacity:1;}
+
+    /* ---------- 대화 상자 ---------- */
+    #dialogue{
+      position:fixed;left:50%;bottom:34px;transform:translateX(-50%);
+      width:min(760px,92%);background:var(--panel);
+      border:1px solid rgba(255,210,122,.35);border-radius:14px;
+      padding:20px 24px;z-index:20;display:none;pointer-events:auto;
+      box-shadow:0 10px 40px rgba(0,0,0,.5);
+    }
+    #dialogue .speaker{color:var(--gold);font-size:13px;letter-spacing:.12em;margin-bottom:8px;}
+    #dialogue .text{font-size:17px;line-height:1.7;white-space:pre-wrap;}
+    #dialogue .hint{margin-top:12px;font-size:12px;color:var(--dim);text-align:right;}
+
+    /* ---------- 전체 화면 오버레이 (타이틀/엔딩) ---------- */
+    .overlay{
+      position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;text-align:center;
+      background:radial-gradient(ellipse at 50% 40%, #141428 0%, #050508 70%);
+      padding:24px;
+    }
+    .overlay.hidden{display:none;}
+    .title-logo{
+      font-size:clamp(40px,9vw,84px);font-weight:800;letter-spacing:.08em;
+      color:var(--gold);text-shadow:0 0 30px rgba(255,210,122,.35);
+      margin-bottom:6px;
+    }
+    .title-sub{color:var(--dim);font-size:15px;letter-spacing:.3em;margin-bottom:34px;}
+    .btn{
+      pointer-events:auto;cursor:pointer;border:1px solid var(--gold);
+      background:rgba(255,210,122,.08);color:var(--gold);
+      font-size:18px;padding:14px 44px;border-radius:12px;letter-spacing:.1em;
+      transition:background .15s, transform .1s;font-family:inherit;
+    }
+    .btn:hover{background:rgba(255,210,122,.2);}
+    .btn:active{transform:scale(.97);}
+    .controls{
+      margin-top:34px;display:grid;grid-template-columns:auto auto;gap:8px 18px;
+      font-size:14px;color:var(--dim);text-align:left;
+    }
+    .controls b{color:var(--ink);font-weight:600;}
+    .key{
+      display:inline-block;min-width:26px;text-align:center;
+      border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:6px;
+      padding:2px 7px;font-size:12px;color:var(--ink);background:rgba(255,255,255,.05);
+    }
+    #ending .title-logo{font-size:clamp(30px,6vw,56px);}
+    #ending .story{max-width:640px;line-height:1.9;color:var(--ink);font-size:16px;margin:18px 0 30px;white-space:pre-wrap;}
+    .fadein{animation:fade 1.2s ease;}
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+    #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+      background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);}
+
+    /* ---------- touch UI : 모바일 터치 조작 (JS가 IS_TOUCH일 때만 표시) ---------- */
+    #touch-ui{position:fixed;inset:0;z-index:15;display:none;pointer-events:none;}
+    #look-area{position:absolute;right:0;top:0;width:60%;height:100%;pointer-events:auto;touch-action:none;}
+    #stick-base{
+      position:absolute;pointer-events:auto;touch-action:none;
+      left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));
+      width:128px;height:128px;border-radius:50%;
+      background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);
+    }
+    #stick-knob{
+      position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;
+      border-radius:50%;background:rgba(255,210,122,.35);
+      border:2px solid rgba(255,210,122,.6);pointer-events:none;
+    }
+    .tbtn{
+      position:absolute;pointer-events:auto;touch-action:none;
+      display:flex;align-items:center;justify-content:center;
+      border-radius:50%;border:2px solid rgba(255,210,122,.55);
+      background:rgba(255,210,122,.12);color:var(--gold);font-family:inherit;
+    }
+    .tbtn:active{background:rgba(255,210,122,.3);}
+    #btn-interact{
+      right:calc(26px + env(safe-area-inset-right));bottom:calc(44px + env(safe-area-inset-bottom));
+      width:84px;height:84px;font-size:16px;letter-spacing:.05em;
+    }
+    #btn-pause-touch{
+      right:calc(18px + env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));
+      width:44px;height:44px;font-size:18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="vignette"></div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="objective"><span class="tag">목표</span><span id="objective-text"></span></div>
+    <div id="shards"><span class="star">✦</span> 별조각 <span id="shard-count">0</span> / 3</div>
+    <div id="toast"></div>
+  </div>
+
+  <!-- 대화 -->
+  <div id="dialogue">
+    <div class="speaker" id="dlg-speaker"></div>
+    <div class="text" id="dlg-text"></div>
+    <div class="hint">계속하려면 <span class="key">E</span></div>
+  </div>
+
+  <!-- 타이틀 -->
+  <div class="overlay" id="title">
+    <div class="title-logo fadein">환경</div>
+    <div class="title-sub fadein">RING OF LIGHT</div>
+    <button class="btn" id="btn-start">여정을 시작한다</button>
+    <div class="controls">
+      <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div><div>이동</div>
+      <div><b>마우스</b></div><div>시점 돌리기 (클릭해 고정)</div>
+      <div><span class="key">E</span> / <span class="key">Space</span></div><div>상호작용</div>
+      <div><span class="key">Shift</span></div><div>달리기</div>
+      <div><span class="key">Esc</span></div><div>일시정지 / 포인터 해제</div>
+    </div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div class="overlay hidden" id="pause">
+    <div class="title-logo" style="font-size:clamp(28px,5vw,48px)">일시정지</div>
+    <div class="title-sub" style="margin-bottom:0">화면을 클릭하면 다시 시작한다</div>
+  </div>
+
+  <!-- 엔딩 -->
+  <div class="overlay hidden" id="ending">
+    <div class="title-logo">환경, 다시 빛나다</div>
+    <div class="story" id="ending-story"></div>
+    <button class="btn" id="btn-restart">다시 시작</button>
+  </div>
+
+  <!-- 터치 조작 (IS_TOUCH일 때만 표시) -->
+  <div id="touch-ui">
+    <div id="look-area"></div>
+    <div id="stick-base"><div id="stick-knob"></div></div>
+    <div class="tbtn" id="btn-interact">행동</div>
+    <div class="tbtn" id="btn-pause-touch">⏸</div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="js/00-core.js"></script>
+  <script src="js/10-world.js"></script>
+  <script src="js/20-player.js"></script>
+  <script src="js/25-touch.js"></script>
+  <script src="js/30-puzzles.js"></script>
+  <script src="js/31-laser.js"></script>
+  <script src="js/40-story.js"></script>
+  <script src="js/50-main.js"></script>
+</body>
+</html>
