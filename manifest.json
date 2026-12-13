@@ -1,0 +1,11 @@
+{
+  "name": "환경 — Ring of Light",
+  "short_name": "환경",
+  "description": "도트 화질 3D 탐험·퍼즐 게임",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#050508",
+  "theme_color": "#050508"
+}

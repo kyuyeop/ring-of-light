@@ -57,6 +57,9 @@ function initRenderer() {
   document.getElementById('app').appendChild(canvas);
   resize();
   window.addEventListener('resize', resize);
+  // rotation/전체화면 전환 시 캔버스 크기 재계산 (모바일 주소창 출몰 포함)
+  document.addEventListener('fullscreenchange', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 150));
 }
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -75,6 +78,30 @@ function lockPointer() {
     const p = canvas.requestPointerLock();
     if (p && p.catch) p.catch(() => {});
   } catch (e) { /* 무시: 다음 클릭 때 재시도 */ }
+}
+
+/* ---------------- 전체 화면 ---------------- */
+// 사파리(iOS)는 웹 전체화면 API 미지원 → 버튼 숨기고, "홈 화면에 추가"(PWA)로 대체
+const CAN_FULLSCREEN = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function enterFullscreen() {
+  const el = document.documentElement;
+  let p;
+  try { p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) { return; }
+  // Android: 전체화면 성공 후 가로 고정 시도 (iOS는 lock 미지원 — 실패해도 게임 정상)
+  if (p && p.then) {
+    p.then(() => {
+      if (IS_TOUCH && screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }).catch(() => {});
+  }
+}
+function toggleFullscreen() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* 무시 */ }
+  } else {
+    enterFullscreen();
+  }
 }
 
 /* ---------------- 조명 ---------------- */

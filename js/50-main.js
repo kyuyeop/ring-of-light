@@ -72,6 +72,7 @@ function loop(now) {
 /* ---------------- 시작 ---------------- */
 function startGame() {
   audio();                                   // 사용자 제스처에서 오디오 해제
+  enterFullscreen();                         // 시작 버튼 클릭 = 사용자 제스처 → 전체화면 요청
   document.getElementById('title').classList.add('hidden');
   state = 'playing';
   if (!IS_TOUCH) lockPointer();              // 터치는 포인터고정 없음 — 드래그로 시점 조작
@@ -97,6 +98,12 @@ function init() {
 
   document.getElementById('btn-start').addEventListener('click', startGame);
   document.getElementById('btn-restart').addEventListener('click', () => location.reload());
+  // 전체 화면 토글 버튼 (API 미지원 기기 — iOS 사파리 등 — 에서는 숨김)
+  const fsBtn = document.getElementById('btn-fs');
+  if (CAN_FULLSCREEN) {
+    fsBtn.classList.add('on');
+    fsBtn.addEventListener('click', toggleFullscreen);
+  }
   // 일시정지 화면 클릭 → 데스크톱은 포인터 재고정, 터치는 바로 재개
   document.getElementById('pause').addEventListener('click', () => {
     if (state !== 'paused') return;
