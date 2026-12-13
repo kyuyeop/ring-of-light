@@ -34,6 +34,7 @@ function sfx(name, arg) {
       case 'door':    tone(90, 0.7, 'triangle', 0.16, 0, 55); break;
       case 'shard':   tone(1046, 0.15, 'sine', 0.12); tone(1568, 0.25, 'sine', 0.1, 0.08); break;
       case 'mirror':  tone(880, 0.08, 'square', 0.05, 0, 1200); break;
+      case 'fall':    tone(320, 0.5, 'sine', 0.09, 0, 70); break;   // abyss fall: soft descending glide
       case 'finale':  [220, 277, 330, 440].forEach((f, i) => tone(f, 2.2, 'sine', 0.09, i * 0.12)); break;
     }
   } catch (e) { /* 오디오 불가 환경 무시 */ }
@@ -61,8 +62,8 @@ function loop(now) {
     updatePlayer(dt);
     updateInteraction();
   }
-  // 별의 성소 진입 시 별조각 HUD 표시
-  if (!shardsHudShown && stage >= 3) {
+  // 별의 성소(5호 방) 진입 시 별조각 HUD 표시
+  if (!shardsHudShown && stage >= 5) {
     shardsHudShown = true;
     document.getElementById('shards').style.display = 'block';
   }
@@ -80,8 +81,9 @@ function startGame() {
   showDialogue([
     { text: '차가운 돌 바닥. 눈앞은 검다.\n손끝에서 아주 옅은 온기가 올라온다.\n— 아직 무언가는 살아 있다.' },
     { text: IS_TOUCH
-      ? '(왼쪽 조이스틱 이동 · 오른쪽 드래그 시점 · 조준기 옆 상자 탭해 상호작용)'
-      : '(WASD 이동 · 마우스 시점 · E 상호작용 · Shift 달리기)' },
+      ? '(왼쪽 조이스틱 이동 — 끝까지 밀면 달리기 · 오른쪽 드래그 시점 · 조준기 옆 상자 탭해 상호작용 · 점프 버튼으로 점프)'
+      : '(WASD 이동 · 마우스 시점 · E 상호작용 · Shift 달리기 · Space 점프)' },
+    { text: '앞으로 열 개의 시험이 놓여 있다.\n바닥이 무너져 트인 곳(심연)은 점프와 디딤돌로 건너자.' },
   ], null);
 }
 

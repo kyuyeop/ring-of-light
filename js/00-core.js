@@ -10,7 +10,7 @@ const PLAYER_R = 0.5;           // 충돌 반경
 const WALK = 5.2, RUN = 8.4;    // 이동 속도
 const H = 9, T = 1, WH = 7;     // 방 반크기 / 두께 / 벽 높이
 const DW = 4, DH = 4.5;         // 문폭 / 문 높이
-const ROOM_Z = [0, -34, -68, -102, -136];
+const ROOM_Z = [0, -34, -68, -102, -136, -170, -204, -238, -272, -306];  // 10개 방
 const FOG_COLOR = 0x0a0a16;
 
 const COL = {
@@ -36,18 +36,37 @@ const interactMeshes = []; // 레이스캐스트 대상 메시
 const animators = [];      // (dt, elapsed)=>void
 const keys = {};
 let state = 'title';       // title | playing | dialogue | paused | ending
-let stage = 0;             // 0..4 진행
+let stage = 0;             // 0..9 진행
 let yaw = 0, pitch = 0;
 const player = { x: 0, z: 6 };
 let shardCount = 0;
 let laser = null;          // 빛의 정원 객체
 let finaleLamp = null;
 
+/* ---------------- 심연(Pit) · 디딤돌(Island) · 도달 트리거 ----------------
+   점프 퍼즐의 바닥 데이터. 바닥은 구멍째 렌더되고(10-world.js),
+   플레이어가 발밑(중심)이 틈+디딤돌아님 && 착지 상태면 추락한다(20-player.js). */
+const pits = [];      // {minX,maxX,minZ,maxZ} 바닥이 트인 영역
+const islands = [];   // 심연 안의 안전한 발판(디딤돌)
+const zones = [];     // {minX..maxZ, fired, fn} 플레이어 도달 트리거
+const lastSafe = { x: 0, z: 6 };   // 마지막으로 발이 디딘 안전한 자리 (추락 시 리스폰)
+
+function rectOf(x, z, w, d) { return { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 }; }
+function addPit(x, z, w, d) { pits.push(rectOf(x, z, w, d)); }
+function addIsland(x, z, w, d) { islands.push(rectOf(x, z, w, d)); }
+function addZone(x, z, w, d, fn) { zones.push(Object.assign(rectOf(x, z, w, d), { fired: false, fn })); }
+function inRect(x, z, r) { return x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ; }
+function pitAt(x, z) { for (const p of pits) if (inRect(x, z, p)) return p; return null; }
+function islandAt(x, z) { for (const i of islands) if (inRect(x, z, i)) return i; return null; }
+// 틈 위 + 디딤돌 아님 => 떨어져야 함
+function overPit(x, z) { return pitAt(x, z) !== null && islandAt(x, z) === null; }
+
 /* ---------------- 모바일 터치 ---------------- */
 // 터치 기기 자동 감지 (?touch=1 로 강제 켜기 가능 — 데스크톱 테스트용)
 const IS_TOUCH = new URLSearchParams(location.search).has('touch') ||
                  (window.matchMedia && matchMedia('(pointer: coarse)').matches);
 const touchMove = { x: 0, z: 0 };   // 가상 조이스틱 벡터 (25-touch.js가 갱신 → 20-player.js가 소비)
+let touchRun = false;               // 조이스틱을 끝까지 밀면 달리기 (25-touch.js가 설정 → 20-player.js가 소비)
 
 /* ---------------- 렌더러 (도트 화질) ---------------- */
 function initRenderer() {
@@ -270,6 +289,14 @@ function selfTest() {
     wx = r.x; wz = r.z;
   }
   ok('doorway passable after setOpen', wz <= -12.5);
+  // 8) 심연/디딤돌: 틈 위는 추락, 디딤돌 위와 틈 밖은 안전 (임시 데이터로 검증 후 복구)
+  const _pitsN = pits.length, _islandsN = islands.length;
+  addPit(500, 500, 4, 4);            // 실제 레벨과 먼 임시 틈
+  addIsland(500, 500, 1, 1);         // 그 안의 디딤돌
+  ok('pit: 틈 위는 추락', overPit(501.5, 500) === true);
+  ok('pit: 디딤돌 위는 안전', overPit(500, 500) === false);
+  ok('pit: 틈 밖은 안전', overPit(510, 500) === false);
+  pits.length = _pitsN; islands.length = _islandsN;
   // 테스트 부작용 되돌리기: 문은 여전히 잠긴 상태여야 함 (레버 풀 때 열려야 함)
   d0.open = false; d0.t = 0; d0.colActive = true; colliders.push(d0.col);
   const pass = log.every(l => l.startsWith('PASS'));

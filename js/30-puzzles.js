@@ -1,5 +1,6 @@
 /* ============================================================
-   30-puzzles.js — 레버(0) · 문양 순서(1) · 별조각+제단(3) · 만년등(4)
+   30-puzzles.js — 레버(0) · 문양 순서(2) · 별조각+제단(5) · 만년등(9)
+   (점프 방 1·4·6·7·8은 32-jump.js)
    ============================================================ */
 'use strict';
 
@@ -13,7 +14,7 @@ let shardsTaken = 0;
 const shardMeshes = [];
 
 /* =========================
-   제1장 — 각성의 방: 레버
+   0호 방 — 각성의 방: 레버
    ========================= */
 function buildLever0() {
   const g = new THREE.Group();
@@ -46,18 +47,19 @@ function buildLever0() {
       DOORS[0].setOpen();
       stage = 1;
       showDialogue([
-        { speaker: '낡은 목소리', text: '"여기서부터야. 시험은 네 번.\n첫 번째 시험은, 일어설 용기."' },
-        { text: '돌 틈새로 먼지가 일어난다.\n복도 저편, 다음 시험의 전당이 보인다.' },
-      ], () => setObjective('기호의 전당으로 간다 — 복도를 따라 북쪽으로'));
+        { speaker: '낡은 목소리', text: '"여기서부터야. 시험은 열 번.\n첫 번째 시험은, 일어설 용기."' },
+        { text: '돌 틈새로 먼지가 일어난다.\n복도 저편, 다음 시험의 회랑이 보인다.' },
+      ], () => setObjective('메아리의 회랑으로 간다 — 복도를 따라 북쪽으로'));
     },
   });
 }
 
 /* =========================
-   제2장 — 기호의 전당: 문양 순서
+   2호 방 — 기호의 전당: 문양 순서
+   (입구와 문양돌 사이에 틈 2.5m — 뛰어넘어야 문양에 닿는다)
    ========================= */
 function buildRunes() {
-  const cz = ROOM_Z[1];
+  const cz = ROOM_Z[2];
 
   // 벽화(서쪽 벽): 순서를 보여주는 비문
   const muralTex = makeCanvas(256, 128, (ctx, w, h) => {
@@ -120,8 +122,8 @@ function pressRune(i) {
     if (runeProgress === 4) {
       runesSolved = true;
       sfx('solve');
-      DOORS[1].setOpen();
-      stage = 2;
+      DOORS[2].setOpen();
+      stage = 3;
       showDialogue([
         { text: '네 문양이 동시에 빛내뿜는다.\n전당의 측문이 천천히 내려간다.' },
       ], () => setObjective('빛의 정원으로 간다 — 복도를 따라 북쪽으로'));
@@ -135,20 +137,17 @@ function pressRune(i) {
 }
 
 /* =========================
-   제4장 — 별의 성소: 별조각 3 + 별제단
+   5호 방 — 별의 성소: 별조각 3 + 별제단
+   (3번째 조각은 심연 한가운데 디딤돌 위 — 점프해서 주워야 한다)
    ========================= */
 function buildShards() {
-  const cz = ROOM_Z[3];
+  const cz = ROOM_Z[5];
   const spots = [
     { x: -7.8, z: cz - 7.8 },   // 서북 기둥 뒤
     { x: 8.0, z: cz - 7.6 },    // 동남 구석
-    { x: 5.5, z: cz + 4.5, y: 1.6 }, // 무너진 돌덩이 위
+    { x: SHARD_ISLE.dx, z: cz + SHARD_ISLE.dz, y: 1.6 }, // 심연 한가운데 디딤돌 위 (부유)
   ];
   spots.forEach((s, i) => {
-    if (i === 2) {
-      // 세 번째 조각은 돌덩이 위에
-      addBox(1.6, 1.0, 1.6, COL.stone, s.x, 0.5, s.z);
-    }
     const m = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.32),
       mat(COL.gold, { emissive: 0xcf9a30, ei: 1 })
@@ -188,7 +187,7 @@ function buildShards() {
 
   markInteractable(altar, {
     prompt: () => '별제단에 바친다',
-    enabled: () => stage === 3,
+    enabled: () => stage === 5,
     action() {
       if (shardsTaken < 3) {
         sfx('wrong');
@@ -196,20 +195,20 @@ function buildShards() {
         return;
       }
       sfx('solve');
-      DOORS[3].setOpen();
-      stage = 4;
+      DOORS[5].setOpen();
+      stage = 6;
       showDialogue([
-        { text: '세 조각이 제단 위로 떠오른다.\n만년등의 심장 방향, 최상층의 문이 열린다.' },
-      ], () => setObjective('만년등의 심장 — 마지막 빛을 켠다'));
+        { text: '세 조각이 제단 위로 떠오른다.\n별빛이 길을 짜는다 — 다음 시험의 회로가 열린다.' },
+      ], () => setObjective('울음골로 간다 — 복도를 따라 북쪽으로'));
     },
   });
 }
 
 /* =========================
-   제5장 — 만년등의 심장: 마지막 레버 + 엔딩
+   9호 방 — 만년등의 심장: 마지막 레버 + 엔딩
    ========================= */
 function buildFinale() {
-  const cz = ROOM_Z[4];
+  const cz = ROOM_Z[9];
 
   // 만년등: 대좌 + 등잔
   addBox(3.4, 1.2, 3.4, COL.stone, 0, 0.6, cz);
@@ -238,7 +237,7 @@ function buildFinale() {
   let pulled = false;
   markInteractable(g, {
     prompt: () => '마지막 레버를 당긴다',
-    enabled: () => !pulled && stage === 4,
+    enabled: () => !pulled && stage === 9,
     action() {
       pulled = true;
       sfx('finale');
@@ -284,4 +283,5 @@ function buildPuzzles() {
   buildRunes();
   buildShards();
   buildFinale();
+  buildJumpRooms();          // 32-jump.js — 점프 방 트리거/스위치
 }

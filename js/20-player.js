@@ -78,7 +78,7 @@ function updatePlayer(dt) {
   if (IS_TOUCH) { mx += touchMove.x; mz += touchMove.z; }
 
   if (mx || mz) {
-    const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? RUN : WALK;
+    const speed = (keys['ShiftLeft'] || keys['ShiftRight'] || touchRun) ? RUN : WALK;
     const len = Math.hypot(mx, mz);
     const k = len > 1 ? 1 / len : 1;   // keyboard 대각선만 정규화 — 터치 조이스틱은 아날로그 속도 유지
     const vx = (_fwd.x * mz + _right.x * mx) * k;
@@ -94,6 +94,23 @@ function updatePlayer(dt) {
     jumpVel -= GRAV * dt;
     jumpY += jumpVel * dt;
     if (jumpY <= 0) { jumpY = 0; jumpVel = 0; }
+  }
+
+  // 심연: 착지 상태(공중 아님)에서 틈 위(디딤돌 아님)면 추락 → 마지막 안전한 자리로 부드럽게 리스폰
+  if (jumpY <= 0) {
+    if (overPit(player.x, player.z)) {
+      player.x = lastSafe.x; player.z = lastSafe.z;
+      jumpVel = 0;
+      toast('심연이 당신을 안전한 자리로 돌려보낸다.');
+      sfx('fall');
+    } else {
+      lastSafe.x = player.x; lastSafe.z = player.z;   // 안전한 바닥에 발 디딜 때마다 기록
+    }
+  }
+
+  // 도달 트리거 (1회성): 플레이어가 존에 들어오면 발동
+  for (const z of zones) {
+    if (!z.fired && inRect(player.x, player.z, z)) { z.fired = true; z.fn(); }
   }
 
   camera.position.set(player.x, EYE + jumpY, player.z);

@@ -9,7 +9,7 @@ function initTouch() {
 
   // 타이틀 조작 안내를 터치용으로 교체
   document.querySelector('#title .controls').innerHTML =
-    '<div><b>왼쪽 조이스틱</b></div><div>이동</div>' +
+    '<div><b>왼쪽 조이스틱</b></div><div>이동 — 끝까지 밀면 달리기</div>' +
     '<div><b>오른쪽 드래그</b></div><div>시점 돌리기</div>' +
     '<div><b>조준기 옆 상자</b></div><div>상호작용 / 대화 넘기기</div>' +
     '<div><b>점프 버튼</b></div><div>점프</div>' +
@@ -27,6 +27,7 @@ function initTouch() {
     let dx = t.clientX - (r.left + r.width / 2);
     let dy = t.clientY - (r.top + r.height / 2);
     const d = Math.hypot(dx, dy);
+    touchRun = d >= R * 0.9;             // Joystick pushed all the way = run (required for running jumps)
     if (d > R) { dx *= R / d; dy *= R / d; }
     knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     touchMove.x = dx / R;
@@ -34,6 +35,7 @@ function initTouch() {
   }
   function stickEnd() {
     stickId = null;
+    touchRun = false;
     knob.style.transform = 'translate(0,0)';
     touchMove.x = 0; touchMove.z = 0;
   }

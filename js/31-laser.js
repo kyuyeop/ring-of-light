@@ -4,7 +4,7 @@
    ============================================================ */
 'use strict';
 
-const CZ2 = ROOM_Z[2];                       // 빛의 정원 중심 z
+const CZ2 = ROOM_Z[3];                       // 빛의 정원(3호 방) 중심 z
 const EMIT = { x: -7, z: CZ2, dx: 1, dz: 0 };        // 광대: 서쪽, +X 방향
 const CRY  = { x: -6, z: CZ2 + 5, r: 0.55 };         // 수정 (목표)
 const MIRROR_HL = 0.8;                                // 거울 반길이
@@ -178,10 +178,10 @@ function solveLaser() {
     crystalMesh.rotation.y += dt * 2;
     crystalLight.intensity = 1.4 + Math.sin(t * 4) * 0.4;
   });
-  DOORS[2].setOpen();
-  stage = 3;
+  DOORS[3].setOpen();
+  stage = 4;
   showDialogue([
     { text: '빛줄기가 수정에 도달한다.\n수정이 차갑던 어둠을 녹이며 타오른다.' },
     { speaker: '낡은 목소리', text: '"빛은 길들이는 것이 아니라, 유도하는 것이야.\n당신은 빛이 스스로 길을 찾게 해주었네."' },
-  ], () => setObjective('별의 성소로 간다 — 복도를 따라 북쪽으로'));
+  ], () => setObjective('메마른 분수로 간다 — 복도를 따라 북쪽으로'));
 }
