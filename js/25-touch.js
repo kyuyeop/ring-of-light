@@ -12,6 +12,7 @@ function initTouch() {
     '<div><b>왼쪽 조이스틱</b></div><div>이동</div>' +
     '<div><b>오른쪽 드래그</b></div><div>시점 돌리기</div>' +
     '<div><b>행동 버튼</b></div><div>상호작용 / 대화 넘기기</div>' +
+    '<div><b>점프 버튼</b></div><div>점프</div>' +
     '<div><b>⏸ 버튼</b></div><div>일시정지</div>';
   document.querySelector('#dialogue .hint').innerHTML = '계속하려면 화면을 탭';
 
@@ -40,7 +41,7 @@ function initTouch() {
   /* ---- 시점 드래그 (오른쪽 60% 영역) ---- */
   const look = document.getElementById('look-area');
   let lookId = null, lookX = 0, lookY = 0;
-  const LOOK_SENS = 0.0042;
+  const LOOK_SENS = 0.007;
 
   function lookMove(t) {
     yaw -= (t.clientX - lookX) * LOOK_SENS;
@@ -81,6 +82,12 @@ function initTouch() {
   document.getElementById('btn-interact').addEventListener('touchstart', e => {
     e.preventDefault();
     tryInteract();
+  });
+
+  /* ---- 점프 버튼 (Space 키 대체) ---- */
+  document.getElementById('btn-jump').addEventListener('touchstart', e => {
+    e.preventDefault();
+    tryJump();
   });
 
   /* ---- 일시정지 버튼 ---- */

@@ -27,7 +27,8 @@ function makeDoor(x, z) {
         this.t = Math.min(1, this.t + dt * 1.1);
         const y = (DH / 2) * (1 - this.t) + (-DH / 2 - 0.3) * this.t;
         this.mesh.position.y = y;
-        this.trim.position.y = y + (DH - 0.2);
+        // 금테는 문 상단에 붙어 문과 함께 내려가 바닥 아래로 사라진다 (문틈을 막지 않음)
+        this.trim.position.y = y + (DH / 2 - 0.2);
       }
     },
   };

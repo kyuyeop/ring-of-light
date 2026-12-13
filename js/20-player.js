@@ -7,6 +7,13 @@ const raycaster = new THREE.Raycaster();
 raycaster.far = 3.6;
 let currentInteract = null;
 
+// 점프(수직): jumpY = 바닥 기준 높이, jumpVel = 수직 속도
+const JUMP_V = 7, GRAV = 20;
+let jumpVel = 0, jumpY = 0;
+function tryJump() {
+  if (state === 'playing' && jumpY <= 0) jumpVel = JUMP_V;
+}
+
 // 행동: 대화 중이면 넘기고, 플레이 중이면 상호작용 (키보드 E / 터치 버튼 공용)
 function tryInteract() {
   if (state === 'dialogue') { advanceDialogue(); return; }
@@ -16,8 +23,11 @@ function tryInteract() {
 function initInput() {
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat) {
-      tryInteract();
+    if (e.repeat) return;
+    if (e.code === 'KeyE') { tryInteract(); e.preventDefault(); }
+    else if (e.code === 'Space') {
+      // Space: 대화 중에는 넘기고, 플레이 중에는 점프
+      if (state === 'dialogue') advanceDialogue(); else tryJump();
       e.preventDefault();
     }
   });
@@ -35,7 +45,7 @@ function initInput() {
   });
   document.addEventListener('mousemove', e => {
     if (document.pointerLockElement !== canvas) return;
-    const s = 0.0024;
+    const s = 0.0042;
     yaw -= e.movementX * s;
     pitch -= e.movementY * s;
     const lim = Math.PI / 2 - 0.05;
@@ -49,7 +59,11 @@ function updatePlayer(dt) {
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
 
-  if (state !== 'playing') { camera.position.set(player.x, EYE, player.z); return; }
+  if (state !== 'playing') {
+    jumpY = 0; jumpVel = 0;
+    camera.position.set(player.x, EYE, player.z);
+    return;
+  }
 
   camera.getWorldDirection(_fwd); _fwd.y = 0;
   if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, -1);
@@ -74,15 +88,29 @@ function updatePlayer(dt) {
     const res = resolveCircle(nx, nz, PLAYER_R, colliders);
     player.x = res.x; player.z = res.z;
   }
-  camera.position.set(player.x, EYE, player.z);
+
+  // 점프 물리: 점프 후 포물선 운동, 바닥 복귀 시 착지
+  if (jumpY > 0 || jumpVel > 0) {
+    jumpVel -= GRAV * dt;
+    jumpY += jumpVel * dt;
+    if (jumpY <= 0) { jumpY = 0; jumpVel = 0; }
+  }
+
+  camera.position.set(player.x, EYE + jumpY, player.z);
 }
 
 /* ---------------- 상호작용 레이스캐스트 ---------------- */
 const _wp = new THREE.Vector3();
 function updateInteraction() {
   const promptEl = document.getElementById('prompt');
+  const btnEl = document.getElementById('btn-interact');
   currentInteract = null;
-  if (state !== 'playing') { promptEl.classList.remove('show'); return; }
+  if (state !== 'playing') {
+    promptEl.classList.remove('show');
+    // 대화 중에는 행동 버튼 표시(대화를 넘기기 위해), 그 외엔 숨김
+    if (btnEl) btnEl.style.display = (state === 'dialogue') ? '' : 'none';
+    return;
+  }
 
   raycaster.setFromCamera({ x: 0, y: 0 }, camera);
   const targets = interactMeshes.filter(m => m.userData.inter && m.userData.inter.enabled());
@@ -108,8 +136,10 @@ function updateInteraction() {
     currentInteract = inter;
     promptEl.innerHTML = '<b>' + (IS_TOUCH ? '행동' : 'E') + '</b> ' + inter.prompt();
     promptEl.classList.add('show');
+    if (btnEl) btnEl.style.display = '';
   } else {
     promptEl.classList.remove('show');
+    if (btnEl) btnEl.style.display = 'none';
   }
 }
 
