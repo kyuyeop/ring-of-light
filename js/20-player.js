@@ -105,9 +105,9 @@ function updateInteraction() {
   const promptEl = document.getElementById('prompt');
   currentInteract = null;
   if (state !== 'playing') {
-    // 대화 중에는 조준기 옆에 '계속' 상자 (터치에서는 탭으로 대화를 넘김)
+    // 대화 중에는 조준기 옆에 '계속' 상자 (터치에서는 탭으로 대화를 넘김 — '탭' 접두어는 생략)
     if (state === 'dialogue') {
-      promptEl.innerHTML = '<b>' + (IS_TOUCH ? '탭' : 'E') + '</b> 계속';
+      promptEl.innerHTML = IS_TOUCH ? '계속' : '<b>E</b> 계속';
       promptEl.classList.add('show');
     } else {
       promptEl.classList.remove('show');
@@ -137,7 +137,7 @@ function updateInteraction() {
 
   if (inter) {
     currentInteract = inter;
-    promptEl.innerHTML = '<b>' + (IS_TOUCH ? '탭' : 'E') + '</b> ' + inter.prompt();
+    promptEl.innerHTML = IS_TOUCH ? inter.prompt() : '<b>E</b> ' + inter.prompt();
     promptEl.classList.add('show');
   } else {
     promptEl.classList.remove('show');

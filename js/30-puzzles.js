@@ -81,11 +81,11 @@ function buildRunes() {
   mural.rotation.y = Math.PI / 2;            // 동쪽(방 안)을 향함
   scene.add(mural);
 
-  // 문양 돌 4개
+  // 문양 돌 4개 — 문양면이 위를 향하므로, 받침을 0.8로 내려야 서 있는 시선(EYE 1.7)에서 심볼이 잘 보임
   RUNE_PLACEMENT.forEach((shape, i) => {
     const x = -6 + i * 4, z = cz + 2;
-    const ped = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), mat(COL.stone));
-    ped.position.set(x, 0.75, z);
+    const ped = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.8, 1.5), mat(COL.stone));
+    ped.position.set(x, 0.4, z);
     scene.add(ped);
     addColliderBox(x, z, 1.5, 1.5);
 
@@ -93,7 +93,7 @@ function buildRunes() {
     const m = new THREE.MeshBasicMaterial({ map: tex, color: 0x555566 }); // 어두운 상태
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), m);
     face.rotation.x = -Math.PI / 2;          // 위를 향함
-    face.position.set(x, 1.52, z);
+    face.position.set(x, 0.82, z);
     scene.add(face);
     runeStones.push({ m, shape });
 

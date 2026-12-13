@@ -6,7 +6,7 @@
   <!-- iOS: "홈 화면에 추가" 시 전체화면(standalone) 경험 — 사파리는 웹 전체화면 API 미지원 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json?v=3" />
+  <link rel="manifest" href="manifest.json?v=4" />
   <title>환경 — Ring of Light</title>
   <style>
     :root{
@@ -72,9 +72,9 @@
     }
     #toast.show{opacity:1;}
 
-    /* ---------- 전체 화면 토글 버튼 ---------- */
+    /* ---------- 전체 화면 토글 버튼 (일시정지 버튼 바로 아래) ---------- */
     #btn-fs{
-      position:fixed;right:18px;top:16px;z-index:16;
+      position:fixed;right:18px;top:calc(68px + env(safe-area-inset-top));z-index:16;
       width:40px;height:40px;display:none;             /* JS가 지원할 때만 표시 */
       align-items:center;justify-content:center;cursor:pointer;
       background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:8px;
@@ -156,11 +156,11 @@
     }
     .tbtn:active{background:rgba(255,210,122,.3);}
     #btn-jump{
-      right:calc(26px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom));
+      right:calc(26px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));
       width:64px;height:64px;font-size:14px;letter-spacing:.05em;
     }
     #btn-pause-touch{
-      right:calc(18px + env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));
+      right:calc(18px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));
       width:44px;height:44px;font-size:18px;
     }
   </style>
@@ -227,14 +227,14 @@
   </div>
 
   <!-- ?v= 캐시 버스팅: GitHub Pages 캐시(최대 10분)로 구버전이 뜨는 것 방지. 수정할 때마다 번호 증가 -->
-  <script src="three.min.js?v=3"></script>
-  <script src="js/00-core.js?v=3"></script>
-  <script src="js/10-world.js?v=3"></script>
-  <script src="js/20-player.js?v=3"></script>
-  <script src="js/25-touch.js?v=3"></script>
-  <script src="js/30-puzzles.js?v=3"></script>
-  <script src="js/31-laser.js?v=3"></script>
-  <script src="js/40-story.js?v=3"></script>
-  <script src="js/50-main.js?v=3"></script>
+  <script src="three.min.js?v=4"></script>
+  <script src="js/00-core.js?v=4"></script>
+  <script src="js/10-world.js?v=4"></script>
+  <script src="js/20-player.js?v=4"></script>
+  <script src="js/25-touch.js?v=4"></script>
+  <script src="js/30-puzzles.js?v=4"></script>
+  <script src="js/31-laser.js?v=4"></script>
+  <script src="js/40-story.js?v=4"></script>
+  <script src="js/50-main.js?v=4"></script>
 </body>
 </html>
