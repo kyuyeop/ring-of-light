@@ -47,8 +47,8 @@ function wallX(cx, cz, len, gap) {
   const x0 = cx - len / 2, x1 = cx + len / 2;
   if (gL > x0) addBox(gL - x0, WH, T, COL.wall, (x0 + gL) / 2, WH / 2, cz);
   if (x1 > gR) addBox(x1 - gR, WH, T, COL.wall, (gR + x1) / 2, WH / 2, cz);
-  // 상인방 (문틈 위)
-  addBox(gap.width, WH - DH, T, COL.wall2, gap.center, DH + (WH - DH) / 2, cz);
+  // 상인방 (문틈 위) — 머리 위 장식일 뿐; 콜라이더는 2D(Y축 없음)라 붙이면 문틈이 영구히 막힌다
+  addBox(gap.width, WH - DH, T, COL.wall2, gap.center, DH + (WH - DH) / 2, cz, { collide: false });
 }
 /* ---------------- 벽 (z축 방향) ---------------- */
 function wallZ(cx, cz, len) {

@@ -33,13 +33,18 @@
       border-radius:50%;background:rgba(255,255,255,.85);
       box-shadow:0 0 0 2px rgba(0,0,0,.4);
     }
+    /* ---------- 조준기 옆 행동 상자 ----------
+       상호작용이 가능할 때만 표시. 탭/클릭으로 실행 (터치).
+       .hud 바깥 독립 레이어: 터치 UI(z:15)보다 위에 있어야 탭이 먹힌다. */
     #prompt{
-      position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);
-      background:var(--panel);border:1px solid rgba(255,210,122,.35);
-      padding:6px 14px;border-radius:8px;font-size:14px;letter-spacing:.02em;
-      opacity:0;transition:opacity .12s;white-space:nowrap;
+      position:fixed;left:calc(50% + 18px);top:50%;transform:translateY(-50%);
+      z-index:16;pointer-events:none;
+      background:var(--panel);border:1px solid rgba(255,210,122,.45);
+      padding:8px 14px;border-radius:8px;font-size:14px;letter-spacing:.02em;
+      line-height:1.45;max-width:calc(50vw - 26px);
+      opacity:0;transition:opacity .12s;
     }
-    #prompt.show{opacity:1;}
+    #prompt.show{opacity:1;pointer-events:auto;cursor:pointer;}
     #prompt b{color:var(--gold);}
     #objective{
       position:absolute;left:18px;top:16px;max-width:340px;
@@ -135,10 +140,6 @@
       background:rgba(255,210,122,.12);color:var(--gold);font-family:inherit;
     }
     .tbtn:active{background:rgba(255,210,122,.3);}
-    #btn-interact{
-      right:calc(26px + env(safe-area-inset-right));bottom:calc(44px + env(safe-area-inset-bottom));
-      width:84px;height:84px;font-size:16px;letter-spacing:.05em;
-    }
     #btn-jump{
       right:calc(26px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom));
       width:64px;height:64px;font-size:14px;letter-spacing:.05em;
@@ -156,11 +157,13 @@
   <!-- HUD -->
   <div class="hud">
     <div id="crosshair"></div>
-    <div id="prompt"></div>
     <div id="objective"><span class="tag">목표</span><span id="objective-text"></span></div>
     <div id="shards"><span class="star">✦</span> 별조각 <span id="shard-count">0</span> / 3</div>
     <div id="toast"></div>
   </div>
+
+  <!-- 조준기 옆 행동 상자 (HUD 밖 독립 레이어 — 터치에서 탭이 먹혀야 함) -->
+  <div id="prompt"></div>
 
   <!-- 대화 -->
   <div id="dialogue">
@@ -201,19 +204,19 @@
   <div id="touch-ui">
     <div id="look-area"></div>
     <div id="stick-base"><div id="stick-knob"></div></div>
-    <div class="tbtn" id="btn-interact">행동</div>
     <div class="tbtn" id="btn-jump">점프</div>
     <div class="tbtn" id="btn-pause-touch">⏸</div>
   </div>
 
-  <script src="three.min.js"></script>
-  <script src="js/00-core.js"></script>
-  <script src="js/10-world.js"></script>
-  <script src="js/20-player.js"></script>
-  <script src="js/25-touch.js"></script>
-  <script src="js/30-puzzles.js"></script>
-  <script src="js/31-laser.js"></script>
-  <script src="js/40-story.js"></script>
-  <script src="js/50-main.js"></script>
+  <!-- ?v= 캐시 버스팅: GitHub Pages 캐시(최대 10분)로 구버전이 뜨는 것 방지. 수정할 때마다 번호 증가 -->
+  <script src="three.min.js?v=2"></script>
+  <script src="js/00-core.js?v=2"></script>
+  <script src="js/10-world.js?v=2"></script>
+  <script src="js/20-player.js?v=2"></script>
+  <script src="js/25-touch.js?v=2"></script>
+  <script src="js/30-puzzles.js?v=2"></script>
+  <script src="js/31-laser.js?v=2"></script>
+  <script src="js/40-story.js?v=2"></script>
+  <script src="js/50-main.js?v=2"></script>
 </body>
 </html>

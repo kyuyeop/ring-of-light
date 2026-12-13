@@ -233,6 +233,18 @@ function selfTest() {
   // 6) 충돌: 자유 공간 => 변화 없음
   const free = resolveCircle(5, 5, 0.5, [box]);
   ok('resolveCircle free space', free.x === 5 && free.z === 5);
+  // 7) 회귀: 열린 문틈은 통과 가능해야 한다 (상인방에 2D 콜라이더가 붙으면 영구히 막힘)
+  const d0 = doors[0];
+  d0.setOpen();
+  let wx = 0, wz = -7;
+  for (let i = 0; i < 24; i++) {
+    wz -= 0.25;
+    const r = resolveCircle(wx, wz, PLAYER_R, colliders);
+    wx = r.x; wz = r.z;
+  }
+  ok('doorway passable after setOpen', wz <= -12.5);
+  // 테스트 부작용 되돌리기: 문은 여전히 잠긴 상태여야 함 (레버 풀 때 열려야 함)
+  d0.open = false; d0.t = 0; d0.colActive = true; colliders.push(d0.col);
   const pass = log.every(l => l.startsWith('PASS'));
   console.log('%c[환경 self-test]', 'color:#ffd27a', pass ? '모두 통과 ✓' : '실패 있음 ✗');
   log.forEach(l => console.log('  ' + l));

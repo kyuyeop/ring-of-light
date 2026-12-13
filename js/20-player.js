@@ -45,7 +45,7 @@ function initInput() {
   });
   document.addEventListener('mousemove', e => {
     if (document.pointerLockElement !== canvas) return;
-    const s = 0.0042;
+    const s = 0.0065;
     yaw -= e.movementX * s;
     pitch -= e.movementY * s;
     const lim = Math.PI / 2 - 0.05;
@@ -103,12 +103,15 @@ function updatePlayer(dt) {
 const _wp = new THREE.Vector3();
 function updateInteraction() {
   const promptEl = document.getElementById('prompt');
-  const btnEl = document.getElementById('btn-interact');
   currentInteract = null;
   if (state !== 'playing') {
-    promptEl.classList.remove('show');
-    // 대화 중에는 행동 버튼 표시(대화를 넘기기 위해), 그 외엔 숨김
-    if (btnEl) btnEl.style.display = (state === 'dialogue') ? '' : 'none';
+    // 대화 중에는 조준기 옆에 '계속' 상자 (터치에서는 탭으로 대화를 넘김)
+    if (state === 'dialogue') {
+      promptEl.innerHTML = '<b>' + (IS_TOUCH ? '탭' : 'E') + '</b> 계속';
+      promptEl.classList.add('show');
+    } else {
+      promptEl.classList.remove('show');
+    }
     return;
   }
 
@@ -134,12 +137,10 @@ function updateInteraction() {
 
   if (inter) {
     currentInteract = inter;
-    promptEl.innerHTML = '<b>' + (IS_TOUCH ? '행동' : 'E') + '</b> ' + inter.prompt();
+    promptEl.innerHTML = '<b>' + (IS_TOUCH ? '탭' : 'E') + '</b> ' + inter.prompt();
     promptEl.classList.add('show');
-    if (btnEl) btnEl.style.display = '';
   } else {
     promptEl.classList.remove('show');
-    if (btnEl) btnEl.style.display = 'none';
   }
 }
 
